@@ -1,0 +1,36 @@
+[project]
+name = "open-skills-backend"
+version = "0.1.0"
+description = "Backend API for the open-skills Agent Skills Catalog."
+readme = "../README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.14.0",
+  "fastapi[standard]>=0.115.6",
+  "psycopg[binary]>=3.2.3",
+  "pydantic-settings>=2.7.0",
+  "pyyaml>=6.0.2",
+  "sqlalchemy>=2.0.36",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.4",
+  "ruff>=0.8.4",
+  "ty>=0.0.1a23",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ty]
+environment = { python-version = "3.12" }
+
