@@ -9,11 +9,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from ".
 
 type RepoTableProps = {
   repos: RepoListItem[];
+  canManage: boolean;
   onRefresh: (repo: RepoListItem) => Promise<void>;
   onDelete: (repo: RepoListItem) => Promise<void>;
 };
 
-export function RepoTable({ repos, onRefresh, onDelete }: RepoTableProps) {
+export function RepoTable({ repos, canManage, onRefresh, onDelete }: RepoTableProps) {
   if (repos.length === 0) {
     return <EmptyState title="No repositories" detail="Add a repository to discover skills." />;
   }
@@ -28,7 +29,7 @@ export function RepoTable({ repos, onRefresh, onDelete }: RepoTableProps) {
             <TableHead>Skills</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Last checked</TableHead>
-            <TableHead>Actions</TableHead>
+            {canManage ? <TableHead>Actions</TableHead> : null}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -50,30 +51,32 @@ export function RepoTable({ repos, onRefresh, onDelete }: RepoTableProps) {
               <TableCell className="text-muted-foreground">
                 {repo.last_checked_at ? new Date(repo.last_checked_at).toLocaleString() : "-"}
               </TableCell>
-              <TableCell>
-                <div className="flex gap-2">
-                  <Button
-                    aria-label="Refresh repository"
-                    variant="outline"
-                    size="icon"
-                    title="Refresh repository"
-                    type="button"
-                    onClick={() => onRefresh(repo)}
-                  >
-                    <RefreshCw aria-hidden="true" />
-                  </Button>
-                  <Button
-                    aria-label="Delete repository"
-                    variant="destructive"
-                    size="icon"
-                    title="Delete repository"
-                    type="button"
-                    onClick={() => onDelete(repo)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </div>
-              </TableCell>
+              {canManage ? (
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button
+                      aria-label="Refresh repository"
+                      variant="outline"
+                      size="icon"
+                      title="Refresh repository"
+                      type="button"
+                      onClick={() => onRefresh(repo)}
+                    >
+                      <RefreshCw aria-hidden="true" />
+                    </Button>
+                    <Button
+                      aria-label="Delete repository"
+                      variant="destructive"
+                      size="icon"
+                      title="Delete repository"
+                      type="button"
+                      onClick={() => onDelete(repo)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  </div>
+                </TableCell>
+              ) : null}
             </TableRow>
           ))}
         </TableBody>

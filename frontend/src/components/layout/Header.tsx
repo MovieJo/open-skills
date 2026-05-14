@@ -1,5 +1,8 @@
-import { BookOpen, Plus, Search } from "lucide-react";
+import { BarChart3, BookOpen, Plus, Search } from "lucide-react";
+import { useEffect, useState } from "react";
 
+import { getCurrentUser } from "../../lib/api";
+import type { CurrentUser } from "../../lib/types";
 import { Button } from "../ui/button";
 
 const navItems = [
@@ -8,6 +11,14 @@ const navItems = [
 ];
 
 export function Header() {
+  const [user, setUser] = useState<CurrentUser | null>(null);
+
+  useEffect(() => {
+    void getCurrentUser()
+      .then(setUser)
+      .catch(() => setUser(null));
+  }, []);
+
   return (
     <header className="border-b bg-background">
       <div
@@ -32,18 +43,28 @@ export function Header() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          {user?.is_admin ? (
+            <Button asChild variant="ghost">
+              <a href="/dashboard">
+                <BarChart3 aria-hidden="true" />
+                Dashboard
+              </a>
+            </Button>
+          ) : null}
           <Button asChild variant="outline">
             <a href="/skills">
               <Search aria-hidden="true" />
               Search
             </a>
           </Button>
-          <Button asChild>
-            <a href="/repos/new">
-              <Plus aria-hidden="true" />
-              Add repo
-            </a>
-          </Button>
+          {user?.is_admin ? (
+            <Button asChild>
+              <a href="/repos/new">
+                <Plus aria-hidden="true" />
+                Add repo
+              </a>
+            </Button>
+          ) : null}
         </div>
       </div>
     </header>

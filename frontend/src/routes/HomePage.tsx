@@ -51,10 +51,10 @@ export function HomePage() {
           <Card className="p-4">
             <form className="flex flex-col gap-3 sm:flex-row" onSubmit={handleSearch}>
               <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search skills, tags, categories, or repositories"
-            />
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search skills, tags, categories, or repositories"
+              />
               <Button className="shrink-0" type="submit">
                 <Search aria-hidden="true" />
                 Search

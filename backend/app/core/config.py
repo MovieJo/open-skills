@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     api_default_limit: int = 50
     api_max_limit: int = 100
 
+    admin_auth_enabled: bool = True
+    admin_group_key: str = "open-skills-admins"
+
     default_branch: str = "main"
     default_agent: str = "codex"
 

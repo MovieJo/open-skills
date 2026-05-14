@@ -2,6 +2,7 @@ import { ExternalLink, GitBranch } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { InstallCommandBox } from "../components/skills/InstallCommandBox";
+import { SkillMarkdownPreview } from "../components/skills/SkillMarkdownPreview";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
@@ -73,14 +74,18 @@ export function SkillDetailPage({ skillId }: SkillDetailPageProps) {
           <div className="grid gap-5">
             <InstallCommandBox
               repoUrl={skill.repo.repo_url}
+              repoBranch={skill.repo.branch}
+              skillPath={skill.skill_path}
               skillName={skill.name}
               copyCount={skill.copy_count}
               onCopy={(payload) => copySkill(skill.id, payload)}
             />
-            <Card className="p-4">
+            <section>
               <h2 className="section-title">SKILL.md Preview</h2>
-              <pre className="code-block mt-3">{skill.skill_md_preview || "No preview available."}</pre>
-            </Card>
+              <div className="mt-3">
+                <SkillMarkdownPreview content={skill.skill_md_preview} />
+              </div>
+            </section>
             {skill.readme_preview ? (
               <Card className="p-4">
                 <h2 className="section-title">README Preview</h2>

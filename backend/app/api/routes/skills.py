@@ -4,7 +4,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.auth import CurrentUser, require_admin
 from app.core.config import settings
+from app.core.errors import ValidationFailure
 from app.db.session import get_db
 from app.schemas.skill import (
     SkillCopyRequest,
@@ -14,10 +16,12 @@ from app.schemas.skill import (
     SkillRead,
     SkillUpdate,
 )
+from app.services.analytics_service import record_skill_search
 from app.services.skill_service import get_skill, list_skills, record_install_copy, update_skill
 
 router = APIRouter(prefix="/skills", tags=["skills"])
 SessionDep = Annotated[Session, Depends(get_db)]
+AdminDep = Annotated[CurrentUser, Depends(require_admin)]
 StatusQuery = Annotated[str | None, Query(alias="status")]
 LimitQuery = Annotated[int, Query(ge=1, le=settings.api_max_limit)]
 OffsetQuery = Annotated[int, Query(ge=0)]
@@ -35,6 +39,8 @@ def get_skills(
     limit: LimitQuery = settings.api_default_limit,
     offset: OffsetQuery = 0,
 ) -> list[SkillListItem]:
+    if q:
+        record_skill_search(db, q)
     return list_skills(
         db,
         q=q,
@@ -59,6 +65,7 @@ def patch_skill(
     skill_id: uuid.UUID,
     skill_update: SkillUpdate,
     db: SessionDep,
+    _admin: AdminDep,
 ) -> SkillRead:
     skill = _get_skill_or_404(db, skill_id)
     updated = update_skill(db, skill, skill_update)
@@ -72,7 +79,10 @@ def copy_install_command(
     db: SessionDep,
 ) -> SkillCopyResponse:
     skill = _get_skill_or_404(db, skill_id)
-    return record_install_copy(db, skill, copy_request)
+    try:
+        return record_install_copy(db, skill, copy_request)
+    except ValidationFailure as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 def _get_skill_or_404(db: Session, skill_id: uuid.UUID):

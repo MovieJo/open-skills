@@ -8,6 +8,7 @@ const AGENT_OPTIONS = [
   { value: "cursor", label: "cursor" },
   { value: "opencode", label: "opencode" },
   { value: "universal", label: "universal" },
+  { value: "hermes", label: "hermes" },
   { value: "custom", label: "custom" },
 ];
 

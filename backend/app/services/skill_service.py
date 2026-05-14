@@ -13,7 +13,10 @@ from app.schemas.skill import (
     SkillListItem,
     SkillUpdate,
 )
-from app.services.install_command import build_install_command
+from app.services.install_command import (
+    build_install_command,
+    validate_install_command_compatibility,
+)
 
 
 def list_skills(
@@ -90,7 +93,10 @@ def record_install_copy(
         skill_name=skill.name,
         agent=agent,
         is_global=copy_request.is_global,
+        branch=skill.repo.branch,
+        skill_path=skill.skill_path,
     )
+    compatibility = validate_install_command_compatibility(command)
     skill.copy_count += 1
     db.add(
         InstallCommandCopy(
@@ -101,7 +107,13 @@ def record_install_copy(
     )
     db.commit()
     db.refresh(skill)
-    return SkillCopyResponse(command=command, copy_count=skill.copy_count)
+    return SkillCopyResponse(
+        command=command,
+        copy_count=skill.copy_count,
+        command_kind=compatibility.command_kind,
+        compatibility_ok=compatibility.ok,
+        compatibility_message=compatibility.message,
+    )
 
 
 def _apply_skill_filters(

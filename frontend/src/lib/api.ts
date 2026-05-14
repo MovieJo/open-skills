@@ -1,4 +1,6 @@
 import type {
+  CurrentUser,
+  DashboardStats,
   Repo,
   RepoCreate,
   RepoListItem,
@@ -76,6 +78,21 @@ function queryString(params: Record<string, QueryValue>): string {
 
 export function listSkills(params: Record<string, QueryValue> = {}): Promise<SkillListItem[]> {
   return request(`/skills${queryString(params)}`);
+}
+
+export function getCurrentUser(): Promise<CurrentUser> {
+  return request("/auth/me");
+}
+
+export function getDashboardStats(): Promise<DashboardStats> {
+  return request("/dashboard");
+}
+
+export function trackPageView(payload: { visitor_id: string; path: string }): Promise<void> {
+  return request("/analytics/page-view", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function getSkill(id: string): Promise<SkillDetail> {

@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.auth import CurrentUser, require_admin
 from app.core.config import settings
 from app.core.errors import ValidationFailure
 from app.db.session import get_db
@@ -15,6 +16,7 @@ from app.services.repo_service import refresh_repo, register_repo, update_repo
 
 router = APIRouter(prefix="/repos", tags=["repos"])
 SessionDep = Annotated[Session, Depends(get_db)]
+AdminDep = Annotated[CurrentUser, Depends(require_admin)]
 LimitQuery = Annotated[int, Query(ge=1, le=settings.api_max_limit)]
 OffsetQuery = Annotated[int, Query(ge=0)]
 
@@ -41,7 +43,7 @@ def list_repos(
 
 
 @router.post("", response_model=RepoRead, status_code=status.HTTP_201_CREATED)
-def create_repo(repo_create: RepoCreate, db: SessionDep) -> RegisteredRepo:
+def create_repo(repo_create: RepoCreate, db: SessionDep, _admin: AdminDep) -> RegisteredRepo:
     try:
         return register_repo(db, repo_create)
     except ValidationFailure as exc:
@@ -58,13 +60,14 @@ def patch_repo(
     repo_id: uuid.UUID,
     repo_update: RepoUpdate,
     db: SessionDep,
+    _admin: AdminDep,
 ) -> RegisteredRepo:
     repo = _get_repo_or_404(db, repo_id)
     return update_repo(db, repo, repo_update)
 
 
 @router.delete("/{repo_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_repo(repo_id: uuid.UUID, db: SessionDep) -> Response:
+def delete_repo(repo_id: uuid.UUID, db: SessionDep, _admin: AdminDep) -> Response:
     repo = _get_repo_or_404(db, repo_id)
     db.delete(repo)
     db.commit()
@@ -72,7 +75,11 @@ def delete_repo(repo_id: uuid.UUID, db: SessionDep) -> Response:
 
 
 @router.post("/{repo_id}/refresh", response_model=RepoRead)
-def refresh_registered_repo(repo_id: uuid.UUID, db: SessionDep) -> RegisteredRepo:
+def refresh_registered_repo(
+    repo_id: uuid.UUID,
+    db: SessionDep,
+    _admin: AdminDep,
+) -> RegisteredRepo:
     repo = _get_repo_or_404(db, repo_id)
     try:
         return refresh_repo(db, repo)

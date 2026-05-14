@@ -74,4 +74,31 @@ export type ValidationResult = {
 export type SkillCopyResponse = {
   command: string;
   copy_count: number;
+  command_kind: string;
+  compatibility_ok: boolean;
+  compatibility_message: string;
+};
+
+export type CurrentUser = {
+  username: string;
+  email: string | null;
+  groups: string[];
+  is_admin: boolean;
+};
+
+export type DashboardSkill = {
+  id: string;
+  name: string;
+  description: string;
+  repo_display_name: string | null;
+  repo_url: string;
+  copy_count: number;
+};
+
+export type DashboardStats = {
+  visitor_count: number;
+  page_view_count: number;
+  skill_search_count: number;
+  download_count: number;
+  popular_skills: DashboardSkill[];
 };

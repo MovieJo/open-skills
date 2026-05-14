@@ -83,3 +83,6 @@ class SkillCopyRequest(BaseModel):
 class SkillCopyResponse(BaseModel):
     command: str
     copy_count: int
+    command_kind: str
+    compatibility_ok: bool
+    compatibility_message: str
